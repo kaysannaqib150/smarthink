@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMARTHINK — Asisten AI Akademik & Riset Tugas Mahasiswa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js untuk merender jawaban AI (Markdown) dengan rapi -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#050914',
+                        navycard: '#0B1224',
+                        navysurface: '#0F172A',
+                        electric: '#2563EB',
+                        electriclight: '#3B82F6',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050914;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        /* Efek cahaya radial biru khas referensi */
+        .hero-glow {
+            background: radial-gradient(circle at 75% 35%, rgba(37, 99, 235, 0.28) 0%, rgba(14, 165, 233, 0.1) 35%, rgba(5, 9, 20, 0) 70%);
+        }
+
+        .section-glow {
+            background: radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.14) 0%, rgba(5, 9, 20, 0) 68%);
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(11, 18, 36, 0.95) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.18);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(59, 130, 246, 0.42);
+            box-shadow: 0 0 28px rgba(37, 99, 235, 0.16);
+        }
+
+        .btn-electric {
+            background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+            box-shadow: 0 0 24px rgba(37, 99, 235, 0.45);
+            transition: all 0.25s ease;
+        }
+
+        .btn-electric:hover {
+            box-shadow: 0 0 32px rgba(59, 130, 246, 0.65);
+            transform: translateY(-1px);
+        }
+
+        .floating-badge {
+            background: rgba(11, 18, 36, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            box-shadow: 0 8px 25px rgba(2, 6, 23, 0.75), 0 0 18px rgba(37, 99, 235, 0.2);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes floatDelayed {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(8px); }
+        }
+
+        .animate-float-1 { animation: floatSlow 4.5s ease-in-out infinite; }
+        .animate-float-2 { animation: floatDelayed 5.2s ease-in-out infinite; }
+        .animate-float-3 { animation: floatSlow 5.8s ease-in-out infinite; }
+
+        /* Styling konten Markdown di dalam Chat AI */
+        .prose-ai h1, .prose-ai h2, .prose-ai h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-top: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+        .prose-ai h3 { font-size: 1.05rem; color: #93C5FD; }
+        .prose-ai p { margin-bottom: 0.65rem; line-height: 1.65; color: #E2E8F0; }
+        .prose-ai ul, .prose-ai ol { margin-left: 1.25rem; margin-bottom: 0.75rem; color: #E2E8F0; }
+        .prose-ai ul { list-style-type: disc; }
+        .prose-ai ol { list-style-type: decimal; }
+        .prose-ai li { margin-bottom: 0.3rem; }
+        .prose-ai strong { color: #FFFFFF; font-weight: 600; }
+        .prose-ai code {
+            background: rgba(30, 41, 59, 0.9);
+            color: #93C5FD;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            font-size: 0.85em;
+        }
+        .prose-ai pre {
+            background: #040711;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            padding: 0.85rem;
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            margin: 0.75rem 0;
+        }
+        .prose-ai pre code {
+            background: transparent;
+            padding: 0;
+            color: #E2E8F0;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #050914; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3B82F6; }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- =========================================================
+         1. STICKY TOP NAVBAR
+    ========================================================== -->
+    <header class="sticky top-0 z-50 bg-[#050914]/85 backdrop-blur-md border-b border-blue-500/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-4 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-2 group">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center shadow-lg shadow-blue-600/30">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                </div>
+                <span class="font-display font-extrabold text-xl tracking-tight text-white">
+                    SMARTHINK<span class="text-blue-500">.ai</span>
+                </span>
+            </a>
+
+            <!-- Navigation Links (Desktop) -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#tanya-ai" class="hover:text-white transition">Tanya AI</a>
+                <a href="#fitur" class="hover:text-white transition">Fitur</a>
+                <a href="#cara-kerja" class="hover:text-white transition">Cara Kerja</a>
+                <a href="#testimoni" class="hover:text-white transition">Testimoni</a>
+                <a href="#faq" class="hover:text-white transition">FAQ</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3">
+                <button onclick="openApiModal()" id="navApiBtn" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-blue-500/25 px-3 py-2 rounded-lg transition cursor-pointer">
+                    <span id="apiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="apiStatusLabel">API Key</span>
+                </button>
+                <a href="#tanya-ai" class="btn-electric text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg">
+                    Mulai Gratis
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         2. HERO SECTION (2-COLUMN SPLIT MATCHING REFERENCE)
+    ========================================================== -->
+    <section class="relative hero-glow pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
+        <!-- Garis grid dekoratif halus -->
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b22_1px,transparent_1px),linear-gradient(to_bottom,#1e293b22_1px,transparent_1px)] bg-[size:48px_48px] pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Kolom Kiri: Copywriting & CTA -->
+            <div class="lg:col-span-6 space-y-6 text-left">
+                <!-- Pill Badge -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-950/70 border border-blue-500/30 text-blue-300 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                    <span>Asisten AI Akademik Mahasiswa</span>
+                </div>
+
+                <!-- Headline 2 Warna -->
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.12] tracking-tight">
+                    <span class="text-white block">Belajar Lebih Cerdas.</span>
+                    <span class="text-blue-500 block mt-1">Selesaikan Tugas Lebih Cepat.</span>
+                </h1>
+
+                <!-- Subtitle -->
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl">
+                    SMARTHINK membantu mahasiswa mencari referensi jurnal ilmiah, memahami materi kuliah yang rumit, dan menyusun kerangka tugas secara instan dengan pencarian akademik real-time.
+                </p>
+
+                <!-- Tombol CTA Utama + Glass Info Badge -->
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="#tanya-ai" class="btn-electric inline-flex items-center gap-2.5 text-white font-semibold px-6 py-3.5 rounded-xl text-sm sm:text-base">
+                        <span>Tanya AI Sekarang</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+
+                    <div class="px-4 py-2.5 rounded-xl bg-slate-900/80 border border-blue-500/25 flex flex-col">
+                        <span class="text-[11px] text-slate-400">Akses Platform</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-blue-400">100% Gratis</span>
+                            <span class="text-xs text-slate-500">• Real-Time Web</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Mini Feature Badges Row -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-800/80">
+                    <div class="flex items-center gap-2 text-xs text-slate-300">
+                        <div class="w-5 h-5 rounded-md bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                            <i data-lucide="check" class="w-3 h-3"></i>
+                        </div>
+                        <span>Referensi Jurnal</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-300">
+                        <div class="w-5 h-5 rounded-md bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                            <i data-lucide="check" class="w-3 h-3"></i>
+                        </div>
+                        <span>Bantuan Tugas</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-300">
+                        <div class="w-5 h-5 rounded-md bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                            <i data-lucide="check" class="w-3 h-3"></i>
+                        </div>
+                        <span>Sitasi Otomatis</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-300">
+                        <div class="w-5 h-5 rounded-md bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                            <i data-lucide="check" class="w-3 h-3"></i>
+                        </div>
+                        <span>Akses Gratis</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Visualisasi AI Akademik & Floating Source Badges -->
+            <div class="lg:col-span-6 relative flex items-center justify-center">
+                <!-- Cahaya latar belakang biru -->
+                <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-blue-600/30 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Kartu Utama Visualisasi Akademik -->
+                <div class="relative w-full max-w-md glass-card rounded-3xl p-6 sm:p-7 border border-blue-500/30">
+                    <!-- Header Kartu Simulasi -->
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+                                <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-white">SMARTHINK Engine</p>
+                                <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                    Terhubung ke Pencarian Akademik
+                                </p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                            Gemini 2.5
+                        </span>
+                    </div>
+
+                    <!-- Simulasi Tanya Jawab Mahasiswa -->
+                    <div class="my-5 space-y-3.5">
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300">
+                            <span class="text-blue-400 font-semibold block mb-1">Pertanyaan Mahasiswa:</span>
+                            "Jelaskan perbedaan uji regresi linear sederhana dan berganda beserta contoh judul penelitiannya!"
+                        </div>
+
+                        <div class="bg-blue-950/40 border border-blue-500/30 rounded-2xl p-3.5 text-xs text-slate-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-blue-300 font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Jawaban Terstruktur AI
+                                </span>
+                                <span class="text-[10px] text-slate-400">3 Sumber Ditemukan</span>
+                            </div>
+                            <p class="text-slate-300 leading-relaxed">
+                                <strong>Regresi Linear Sederhana</strong> hanya menggunakan 1 variabel bebas (X), sedangkan <strong>Regresi Berganda</strong> menguji pengaruh 2 atau lebih variabel bebas terhadap variabel terikat (Y)...
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-blue-300 border border-blue-500/20">📄 Google Scholar</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-sky-300 border border-sky-500/20">📚 Jurnal Statistika</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Kartu -->
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/80">
+                        <span>Sitasi otomatis APA & IEEE</span>
+                        <a href="#tanya-ai" class="text-blue-400 hover:text-blue-300 font-semibold">Coba Langsung →</a>
+                    </div>
+
+                    <!-- FLOATING BADGES SEPERTI DI GAMBAR REFERENSI -->
+                    <!-- Badge Kiri Atas: Google Scholar -->
+                    <div class="floating-badge animate-float-1 hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl absolute -left-10 top-14">
+                        <div class="w-7 h-7 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
+                            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-white leading-none">Google Scholar</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Referensi Ilmiah</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge Kiri Bawah: Gemini AI -->
+                    <div class="floating-badge animate-float-2 hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl absolute -left-8 bottom-14">
+                        <div class="w-7 h-7 rounded-lg bg-sky-500/20 flex items-center justify-center text-sky-400">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-white leading-none">Gemini AI</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Analisis Cepat</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge Kanan Atas: Jurnal Ilmiah -->
+                    <div class="floating-badge animate-float-3 hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl absolute -right-9 top-20">
+                        <div class="w-7 h-7 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                            <i data-lucide="book-open-check" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-white leading-none">Jurnal & Artikel</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Sumber Terverifikasi</p>
+                        </div>
+                    </div>
+
+                    <!-- Badge Kanan Bawah: Sitasi Akademik -->
+                    <div class="floating-badge animate-float-1 hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl absolute -right-7 bottom-16">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                            <i data-lucide="quote" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-white leading-none">Sitasi Otomatis</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">APA / IEEE</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         3. INTERACTIVE AI ASSISTANT WORKSPACE ('TANYA SMARTHINK AI')
+    ========================================================== -->
+    <section id="tanya-ai" class="py-16 lg:py-24 relative section-glow">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Judul Seksi -->
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-block text-xs font-semibold uppercase tracking-wider text-blue-400 bg-blue-500/10 border border-blue-500/25 px-3 py-1 rounded-full mb-3">
+                    Ruang Kerja AI Interaktif
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">
+                    Tanya <span class="text-blue-500">SMARTHINK AI</span> Sekarang
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-3">
+                    Ajukan pertanyaan kuliah, cari landasan teori dari jurnal, atau minta bantuan menyusun kerangka tugasmu. AI akan mencari referensi langsung dari web.
+                </p>
+            </div>
+
+            <!-- Panel Utama Chat Workspace -->
+            <div class="glass-card rounded-3xl overflow-hidden border border-blue-500/25 shadow-2xl">
+                
+                <!-- Bar Pengaturan API Key Inline (Otomatis muncul jika API key belum terpasang) -->
+                <div id="inlineApiBar" class="bg-blue-950/50 border-b border-blue-500/20 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs text-blue-200">
+                        <i data-lucide="key-round" class="w-4 h-4 text-blue-400 shrink-0"></i>
+                        <span id="inlineApiText">Masukkan <strong>Gemini API Key</strong> Anda untuk mengaktifkan jawaban AI + pencarian Google:</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="password" id="inlineApiInput" placeholder="Tempel API Key (AIzaSy...)" class="bg-slate-950/90 border border-blue-500/30 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 w-full sm:w-56">
+                        <button onclick="saveInlineApiKey()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition shrink-0 cursor-pointer">
+                            Simpan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pemilih Mode Akademik -->
+                <div class="bg-slate-900/70 border-b border-slate-800/90 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2" id="modeContainer">
+                        <button onclick="setAcademicMode('materi', this)" class="mode-pill active text-xs font-semibold px-3.5 py-1.5 rounded-full bg-blue-600 text-white border border-blue-500 transition cursor-pointer">
+                            📘 Bantu Pahami Materi
+                        </button>
+                        <button onclick="setAcademicMode('jurnal', this)" class="mode-pill text-xs font-medium px-3.5 py-1.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700 hover:border-blue-500/40 transition cursor-pointer">
+                            🔎 Cari Referensi & Jurnal
+                        </button>
+                        <button onclick="setAcademicMode('tugas', this)" class="mode-pill text-xs font-medium px-3.5 py-1.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700 hover:border-blue-500/40 transition cursor-pointer">
+                            📝 Rangkum & Struktur Tugas
+                        </button>
+                        <button onclick="setAcademicMode('sitasi', this)" class="mode-pill text-xs font-medium px-3.5 py-1.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700 hover:border-blue-500/40 transition cursor-pointer">
+                            🎓 Format Sitasi (APA/IEEE)
+                        </button>
+                    </div>
+
+                    <button onclick="clearChatHistory()" class="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1 transition cursor-pointer" title="Bersihkan percakapan">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Reset Chat</span>
+                    </button>
+                </div>
+
+                <!-- Area Riwayat Percakapan -->
+                <div id="chatMessages" class="h-[420px] sm:h-[460px] overflow-y-auto p-4 sm:p-6 space-y-5 bg-[#070C1B]/70">
+                    <!-- Pesan Sambutan Awal AI -->
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-blue-600/25">
+                            <i data-lucide="bot" class="w-5 h-5"></i>
+                        </div>
+                        <div class="bg-slate-900/95 border border-blue-500/20 rounded-2xl rounded-tl-none p-4 max-w-3xl text-sm text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Halo! Selamat datang di SMARTHINK 👋</p>
+                            <p class="text-slate-300">
+                                Saya asisten AI akademikmu. Saya bisa mencari referensi dari jurnal ilmiah dan web secara real-time untuk menjawab pertanyaanmu tanpa hanya melempar file mentah. Silakan pilih mode di atas atau ketik topik tugasmu di bawah ini!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Prompt Suggestion Chips -->
+                <div class="px-4 sm:px-6 py-2.5 bg-slate-900/50 border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto">
+                    <span class="text-[11px] text-slate-400 shrink-0 font-medium">Contoh tanya:</span>
+                    <button onclick="usePromptChip('Carikan referensi teori dan jurnal terbaru tentang dampak AI terhadap produktivitas belajar mahasiswa')" class="text-xs bg-slate-800/90 hover:bg-blue-950/80 text-slate-300 hover:text-blue-300 border border-slate-700 hover:border-blue-500/40 px-3 py-1 rounded-full whitespace-nowrap transition cursor-pointer">
+                        📚 Referensi jurnal AI & pendidikan
+                    </button>
+                    <button onclick="usePromptChip('Buatkan kerangka Bab 1 Pendahuluan makalah tentang energi terbarukan di Indonesia')" class="text-xs bg-slate-800/90 hover:bg-blue-950/80 text-slate-300 hover:text-blue-300 border border-slate-700 hover:border-blue-500/40 px-3 py-1 rounded-full whitespace-nowrap transition cursor-pointer">
+                        📝 Kerangka Bab 1 Makalah
+                    </button>
+                    <button onclick="usePromptChip('Jelaskan konsep metode penelitian kualitatif vs kuantitatif dengan bahasa yang mudah dipahami')" class="text-xs bg-slate-800/90 hover:bg-blue-950/80 text-slate-300 hover:text-blue-300 border border-slate-700 hover:border-blue-500/40 px-3 py-1 rounded-full whitespace-nowrap transition cursor-pointer">
+                        💡 Kualitatif vs Kuantitatif
+                    </button>
+                </div>
+
+                <!-- Form Input Pertanyaan -->
+                <form id="chatForm" onsubmit="handleSendQuestion(event)" class="p-4 sm:p-5 bg-[#0B1224] border-t border-blue-500/20">
+                    <div class="flex items-end gap-3">
+                        <div class="flex-1 relative">
+                            <textarea id="userQuestionInput" rows="2" placeholder="Tulis pertanyaan kuliah, topik makalah, atau konsep yang ingin kamu pahami..." class="w-full bg-slate-950/90 border border-slate-700/90 focus:border-blue-500 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none resize-none leading-relaxed" onkeydown="handleEnterSubmit(event)"></textarea>
+                        </div>
+                        <button type="submit" id="sendBtn" class="btn-electric h-12 px-5 rounded-2xl text-white font-semibold text-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span>Kirim</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between mt-2 text-[11px] text-slate-500 px-1">
+                        <span>Tekan <kbd class="bg-slate-900 border border-slate-700 px-1.5 py-0.5 rounded text-slate-400">Enter</kbd> untuk mengirim, <kbd class="bg-slate-900 border border-slate-700 px-1.5 py-0.5 rounded text-slate-400">Shift + Enter</kbd> untuk baris baru</span>
+                        <span class="text-blue-400/80 flex items-center gap-1">
+                            <i data-lucide="globe" class="w-3 h-3"></i> Google Search Grounding Aktif
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         4. 4-COLUMN FEATURE GRID (MATCHING REFERENCE CARDS)
+    ========================================================== -->
+    <section id="fitur" class="py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">
+                    Semua yang Kamu Butuhkan untuk <span class="text-blue-500 block sm:inline">Sukses Kuliah</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-3">
+                    Dirancang khusus agar mahasiswa tidak lagi kebingungan mencari sumber materi tepercaya saat mengerjakan tugas maupun skripsi.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="glass-card rounded-2xl p-6 text-center transition duration-300">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 mb-5 shadow-lg shadow-blue-600/15">
+                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Referensi Tepercaya</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Menelusuri sumber akademik, jurnal ilmiah, dan artikel edukasi kredibel secara otomatis untuk mendukung argumen tugasmu.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-card rounded-2xl p-6 text-center transition duration-300">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 mb-5 shadow-lg shadow-blue-600/15">
+                        <i data-lucide="rocket" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Panduan Langkah demi Langkah</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Penjelasan terstruktur dari konsep dasar hingga contoh penerapan sehingga mudah dipahami dalam hitungan menit.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-card rounded-2xl p-6 text-center transition duration-300">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 mb-5 shadow-lg shadow-blue-600/15">
+                        <i data-lucide="search-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Pencarian AI Real-Time</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Dilengkapi Google Search Grounding yang menyajikan tautan sumber asli sehingga jawaban AI bisa diverifikasi langsung.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="glass-card rounded-2xl p-6 text-center transition duration-300">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 mb-5 shadow-lg shadow-blue-600/15">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Hemat Waktu Belajar</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Tidak perlu membuka puluhan tab browser sekaligus—cukup ajukan pertanyaan dan dapatkan intisari lengkap dalam satu layar.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         5. SPLIT FEATURE SHOWCASE ('ASISTEN BELAJAR & RISET TUGASMU')
+    ========================================================== -->
+    <section id="cara-kerja" class="py-16 lg:py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Kolom Kiri: Mockup Dashboard SMARTHINK -->
+            <div class="lg:col-span-6">
+                <div class="glass-card rounded-3xl p-5 sm:p-6 border border-blue-500/25 relative">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                        <span class="font-display font-bold text-sm text-white">SMARTHINK<span class="text-blue-500">.ai</span> Dashboard</span>
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+                            <span class="text-[10px] font-semibold text-blue-400 uppercase">Modul 01</span>
+                            <p class="text-xs font-bold text-white mt-1">Sintesis Jurnal Otomatis</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Merangkum temuan utama dari berbagai artikel ilmiah.</p>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+                            <span class="text-[10px] font-semibold text-sky-400 uppercase">Modul 02</span>
+                            <p class="text-xs font-bold text-white mt-1">Penyusun Kerangka Tugas</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Membantu membuat outline makalah & laporan praktikum.</p>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+                            <span class="text-[10px] font-semibold text-indigo-400 uppercase">Modul 03</span>
+                            <p class="text-xs font-bold text-white mt-1">Penjelas Konsep Sulit</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Menjabarkan rumus statistika, hukum, hingga koding.</p>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+                            <span class="text-[10px] font-semibold text-emerald-400 uppercase">Modul 04</span>
+                            <p class="text-xs font-bold text-white mt-1">Daftar Pustaka Instan</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Format sitasi rapi sesuai standar APA 7th & IEEE.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Penjelasan & Checklist -->
+            <div class="lg:col-span-6 space-y-5">
+                <span class="inline-block text-xs font-semibold text-blue-400 bg-blue-950/80 border border-blue-500/30 px-3 py-1 rounded-full">
+                    Di Dalam SMARTHINK
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white leading-tight">
+                    Asisten Belajar & <span class="text-blue-500 block">Riset Tugasmu</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                    Berbeda dengan penyimpanan file biasa yang mengharuskanmu membaca ratusan halaman secara manual, SMARTHINK langsung menjawab inti pertanyaanmu berdasarkan sumber relevan.
+                </p>
+
+                <ul class="space-y-3 pt-2">
+                    <li class="flex items-center gap-3 text-sm text-slate-200">
+                        <span class="w-5 h-5 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span>Jawaban langsung ke inti persoalan tanpa harus mengunduh file besar</span>
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-200">
+                        <span class="w-5 h-5 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span>Dilengkapi tautan referensi web & jurnal untuk pengecekan validitas</span>
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-200">
+                        <span class="w-5 h-5 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span>Mendukung semua jurusan: Teknik, Ekonomi, Hukum, Kesehatan, hingga Sosial</span>
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-200">
+                        <span class="w-5 h-5 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span>Dapat diakses 24/7 lewat laptop maupun smartphone</span>
+                    </li>
+                </ul>
+
+                <div class="pt-3">
+                    <a href="#tanya-ai" class="btn-electric inline-flex items-center gap-2 text-white text-sm font-semibold px-5 py-3 rounded-xl">
+                        <span>Mulai Bertanya</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         6. SOCIAL PROOF: STATS & TESTIMONIAL SPLIT SECTION
+    ========================================================== -->
+    <section id="testimoni" class="py-16 lg:py-24 border-t border-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            
+            <!-- Kolom Kiri: 3 Metrik Statistik -->
+            <div class="lg:col-span-7 space-y-8">
+                <div>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white leading-tight">
+                        Dipercaya oleh Mahasiswa <span class="text-blue-500 block">Berbagai Jurusan</span>
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="space-y-1.5">
+                        <div class="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-2">
+                            <i data-lucide="messages-square" class="w-4 h-4"></i>
+                        </div>
+                        <p class="font-display font-extrabold text-2xl sm:text-3xl text-blue-400">10,000+</p>
+                        <p class="text-xs text-slate-400">Pertanyaan Akademik Terjawab</p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-2">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                        </div>
+                        <p class="font-display font-extrabold text-2xl sm:text-3xl text-blue-400">24/7</p>
+                        <p class="text-xs text-slate-400">Akses Asisten Belajar AI</p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-2">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        </div>
+                        <p class="font-display font-extrabold text-2xl sm:text-3xl text-blue-400">100%</p>
+                        <p class="text-xs text-slate-400">Dilengkapi Tautan Sumber</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Kartu Testimoni -->
+            <div class="lg:col-span-5">
+                <div class="glass-card rounded-2xl p-6 sm:p-7 relative">
+                    <i data-lucide="quote" class="w-8 h-8 text-blue-500/25 absolute top-6 right-6"></i>
+                    <!-- 5 Bintang Emas -->
+                    <div class="flex items-center gap-1 text-amber-400 mb-4">
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                        "SMARTHINK sangat membantu saat saya menyusun tinjauan pustaka skripsi. Penjelasannya runtut, bahasanya mudah dipahami, dan langsung menyertakan referensi jurnal yang relevan!"
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-sm text-white">
+                            AR
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-white">Aulia Rahma</p>
+                            <p class="text-xs text-slate-400">Mahasiswa Semester 7 • Teknik Informatika</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         7. FAQ SECTION RINGKAS
+    ========================================================== -->
+    <section id="faq" class="py-12 lg:py-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-center text-white mb-8">
+                Pertanyaan yang Sering Diajukan (<span class="text-blue-500">FAQ</span>)
+            </h2>
+            <div class="space-y-3">
+                <details class="glass-card rounded-xl p-4 sm:p-5 group cursor-pointer" open>
+                    <summary class="font-semibold text-sm sm:text-base text-white flex items-center justify-between list-none">
+                        <span>Bagaimana cara SMARTHINK menjawab pertanyaan mahasiswa?</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-blue-400 group-open:rotate-180 transition"></i>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-3 leading-relaxed">
+                        SMARTHINK menggunakan model kecerdasan buatan Gemini yang terhubung dengan pencarian web real-time. Saat kamu bertanya, AI akan menelusuri referensi relevan dan merangkumnya menjadi jawaban terstruktur yang mudah dipelajari.
+                    </p>
+                </details>
+
+                <details class="glass-card rounded-xl p-4 sm:p-5 group cursor-pointer">
+                    <summary class="font-semibold text-sm sm:text-base text-white flex items-center justify-between list-none">
+                        <span>Di mana saya bisa memasang API Key saya secara permanen?</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-blue-400 group-open:rotate-180 transition"></i>
+                    </summary>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-3 leading-relaxed">
+                        Kamu bisa menempelkannya langsung pada kolom API Key di halaman ini, atau membuka file <code class="text-blue-300">index.html</code> ini dan mengisi variabel <code class="text-blue-300">const DEFAULT_API_KEY = "API_KEY_ANDA";</code> sebelum mengunggahnya ke GitHub.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         8. BOTTOM CTA BANNER CARD (MATCHING REFERENCE)
+    ========================================================== -->
+    <section class="py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto glass-card rounded-3xl p-7 sm:p-10 border border-blue-500/30 flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden">
+            <div class="absolute -right-20 -bottom-20 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="text-center lg:text-left space-y-2 z-10">
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                    Mulai Belajar Lebih Efektif Hari Ini
+                </h2>
+                <p class="text-sm text-slate-400">
+                    Gunakan SMARTHINK untuk memahami materi kuliah dan mencari referensi akademik secara instan.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4 z-10">
+                <div class="text-right hidden sm:block">
+                    <span class="font-display font-extrabold text-2xl text-white">Gratis</span>
+                    <span class="text-xs text-slate-400 block">Untuk Mahasiswa</span>
+                </div>
+                <a href="#tanya-ai" class="btn-electric inline-flex items-center gap-2 text-white font-semibold px-6 py-3.5 rounded-xl text-sm">
+                    <span>Coba SMARTHINK Sekarang</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         9. CLEAN 4-COLUMN FOOTER
+    ========================================================== -->
+    <footer class="border-t border-slate-900 pt-14 pb-10 mt-8 bg-[#040711]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-900">
+                <!-- Brand Info -->
+                <div class="space-y-3">
+                    <span class="font-display font-extrabold text-xl text-white">
+                        SMARTHINK<span class="text-blue-500">.ai</span>
+                    </span>
+                    <p class="text-xs text-slate-400 leading-relaxed max-w-xs">
+                        Platform asisten belajar cerdas berbasis AI untuk membantu mahasiswa memahami materi kuliah dan menyelesaikan riset tugas dengan referensi terverifikasi.
+                    </p>
+                </div>
+
+                <!-- Menu Cepat -->
+                <div>
+                    <h4 class="font-semibold text-sm text-white mb-4">Menu Cepat</h4>
+                    <ul class="space-y-2.5 text-xs text-slate-400">
+                        <li><a href="#tanya-ai" class="hover:text-blue-400 transition">Tanya AI</a></li>
+                        <li><a href="#fitur" class="hover:text-blue-400 transition">Fitur Utama</a></li>
+                        <li><a href="#cara-kerja" class="hover:text-blue-400 transition">Cara Kerja</a></li>
+                        <li><a href="#testimoni" class="hover:text-blue-400 transition">Testimoni</a></li>
+                        <li><a href="#faq" class="hover:text-blue-400 transition">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Bantuan -->
+                <div>
+                    <h4 class="font-semibold text-sm text-white mb-4">Bantuan & Pengaturan</h4>
+                    <ul class="space-y-2.5 text-xs text-slate-400">
+                        <li><button onclick="openApiModal()" class="hover:text-blue-400 transition cursor-pointer">Atur Gemini API Key</button></li>
+                        <li><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="hover:text-blue-400 transition">Dapatkan API Key Gratis</a></li>
+                        <li><a href="#tanya-ai" class="hover:text-blue-400 transition">Panduan Sitasi APA/IEEE</a></li>
+                    </ul>
+                </div>
+
+                <!-- Ikuti Kami -->
+                <div>
+                    <h4 class="font-semibold text-sm text-white mb-4">Ikuti Kami</h4>
+                    <div class="flex items-center gap-3">
+                        <a href="#tanya-ai" aria-label="Website" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 hover:border-blue-500/50 flex items-center justify-center text-slate-400 hover:text-white transition">
+                            <i data-lucide="globe" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#tanya-ai" aria-label="Akademik" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 hover:border-blue-500/50 flex items-center justify-center text-slate-400 hover:text-white transition">
+                            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#tanya-ai" aria-label="Komunitas" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 hover:border-blue-500/50 flex items-center justify-center text-slate-400 hover:text-white transition">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 text-center text-xs text-slate-500">
+                © 2026 SMARTHINK — All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         10. MODAL PENGATURAN API KEY
+    ========================================================== -->
+    <div id="apiModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-blue-500/30 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white">Pengaturan Gemini API Key</h3>
+                </div>
+                <button onclick="closeApiModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Masukkan kunci API dari <strong>Google AI Studio</strong> agar SMARTHINK dapat menjawab pertanyaan dan mencari referensi dari internet secara real-time.
+            </p>
+
+            <div class="space-y-3">
+                <label class="block text-xs font-medium text-slate-300">Gemini API Key Anda:</label>
+                <input type="password" id="modalApiInput" placeholder="Contoh: AIzaSyD-xxxxxxxxxxxxxxxxxxxx" class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                <p class="text-[11px] text-slate-400">
+                    *Kunci disimpan secara aman di penyimpanan browser (<code class="text-blue-400">localStorage</code>) perangkat ini.
+                </p>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 mt-6">
+                <button onclick="removeApiKey()" class="text-xs text-rose-400 hover:text-rose-300 cursor-pointer">
+                    Hapus Kunci
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+                        Batal
+                    </button>
+                    <button onclick="saveModalApiKey()" class="btn-electric px-4 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer">
+                        Simpan API Key
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         11. JAVASCRIPT: KONFIGURASI & LOGIKA GEMINI AI SEARCH
+    ========================================================== -->
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // =====================================================================
+        // KONFIGURASI UTAMA WEBSITE SMARTHINK
+        // Tempelkan Gemini API Key Anda di dalam tanda kutip di bawah ini
+        // agar pengunjung website bisa langsung bertanya tanpa input manual:
+        // =====================================================================
+        const DEFAULT_API_KEY = "AQ.Ab8RN6LmnLL0GrnW4HFviMxRCAG_6I7Yp7MQT8wb_45PlJC-eg"; 
+        const SITE_NAME = "SMARTHINK";
+        const GEMINI_MODEL = "gemini-2.5-flash";
+
+        // State Aplikasi
+        let currentMode = "materi";
+        let isGenerating = false;
+
+        // Instruksi Sistem berdasarkan Mode Akademik yang dipilih mahasiswa
+        const MODE_INSTRUCTIONS = {
+            materi: "Kamu adalah SMARTHINK, asisten AI akademik untuk mahasiswa Indonesia. Jelaskan konsep atau materi kuliah yang ditanyakan secara terstruktur, jelas, ramah seperti kakak tingkat yang pintar, berikan analogi mudah, dan gunakan poin-poin rapi.",
+            jurnal: "Kamu adalah SMARTHINK, asisten riset akademik mahasiswa. Gunakan pencarian web untuk menemukan referensi teori, konsep ilmiah, dan artikel/jurnal kredibel yang relevan dengan pertanyaan. Sebutkan nama penulis/institusi atau topik penelitian jika tersedia, serta jelaskan intisarinya secara sistematis.",
+            tugas: "Kamu adalah SMARTHINK, pembimbing tugas kuliah mahasiswa. Bantu menyusun kerangka (outline), langkah pengerjaan, rumusan masalah, atau struktur makalah/laporan secara sistematis dan akademis tanpa menulis secara asal-asalan.",
+            sitasi: "Kamu adalah SMARTHINK, ahli sitasi dan penulisan ilmiah. Bantu membuatkan contoh format kutipan dan daftar pustaka yang akurat dalam format APA 7th Edition dan IEEE berdasarkan topik atau sumber yang ditemukan."
+        };
+
+        // =====================================================================
+        // MANAJEMEN API KEY
+        // =====================================================================
+        function getActiveApiKey() {
+            if (DEFAULT_API_KEY && DEFAULT_API_KEY.trim() !== "") {
+                return DEFAULT_API_KEY.trim();
+            }
+            try {
+                return localStorage.getItem("smarthink_gemini_api_key") || "";
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function updateApiStatusUI() {
+            const key = getActiveApiKey();
+            const dot = document.getElementById("apiDot");
+            const label = document.getElementById("apiStatusLabel");
+            const inlineBar = document.getElementById("inlineApiBar");
+
+            if (key) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                label.textContent = "API Aktif";
+                inlineBar.classList.add("hidden");
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+                label.textContent = "Pasang API Key";
+                inlineBar.classList.remove("hidden");
+            }
+        }
+
+        function saveInlineApiKey() {
+            const inputVal = document.getElementById("inlineApiInput").value.trim();
+            if (!inputVal) {
+                appendSystemNotice("Silakan masukkan Gemini API Key terlebih dahulu.", true);
+                return;
+            }
+            try {
+                localStorage.setItem("smarthink_gemini_api_key", inputVal);
+            } catch (e) {}
+            document.getElementById("inlineApiInput").value = "";
+            updateApiStatusUI();
+            appendSystemNotice("✅ API Key berhasil disimpan! Silakan ajukan pertanyaan kuliahmu.");
+        }
+
+        function openApiModal() {
+            const modal = document.getElementById("apiModal");
+            document.getElementById("modalApiInput").value = getActiveApiKey();
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeApiModal() {
+            const modal = document.getElementById("apiModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function saveModalApiKey() {
+            const val = document.getElementById("modalApiInput").value.trim();
+            if (!val) {
+                appendSystemNotice("API Key tidak boleh kosong.", true);
+                return;
+            }
+            try {
+                localStorage.setItem("smarthink_gemini_api_key", val);
+            } catch (e) {}
+            closeApiModal();
+            updateApiStatusUI();
+            appendSystemNotice("✅ Gemini API Key berhasil diperbarui!");
+        }
+
+        function removeApiKey() {
+            try {
+                localStorage.removeItem("smarthink_gemini_api_key");
+            } catch (e) {}
+            document.getElementById("modalApiInput").value = "";
+            closeApiModal();
+            updateApiStatusUI();
+            appendSystemNotice("API Key telah dihapus dari browser.");
+        }
+
+        // =====================================================================
+        // INTERAKSI MODE AKADEMIK & PROMPT CHIPS
+        // =====================================================================
+        function setAcademicMode(mode, btnEl) {
+            currentMode = mode;
+            document.querySelectorAll(".mode-pill").forEach(btn => {
+                btn.className = "mode-pill text-xs font-medium px-3.5 py-1.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700 hover:border-blue-500/40 transition cursor-pointer";
+            });
+            btnEl.className = "mode-pill active text-xs font-semibold px-3.5 py-1.5 rounded-full bg-blue-600 text-white border border-blue-500 transition cursor-pointer";
+        }
+
+        function usePromptChip(promptText) {
+            const input = document.getElementById("userQuestionInput");
+            input.value = promptText;
+            input.focus();
+        }
+
+        function handleEnterSubmit(e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSendQuestion(e);
+            }
+        }
+
+        function clearChatHistory() {
+            const chatBox = document.getElementById("chatMessages");
+            chatBox.innerHTML = `
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-blue-600/25">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                    </div>
+                    <div class="bg-slate-900/95 border border-blue-500/20 rounded-2xl rounded-tl-none p-4 max-w-3xl text-sm text-slate-200 leading-relaxed">
+                        <p class="font-semibold text-white mb-1">Riwayat chat telah dibersihkan ✨</p>
+                        <p class="text-slate-300">Silakan ajukan pertanyaan baru seputar materi kuliah atau tugasmu!</p>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // FUNGSI UTAMA: PANGGIL GEMINI API DENGAN GOOGLE SEARCH GROUNDING
+        // =====================================================================
+        async function handleSendQuestion(event) {
+            if (event) event.preventDefault();
+            if (isGenerating) return;
+
+            const inputEl = document.getElementById("userQuestionInput");
+            const question = inputEl.value.trim();
+            if (!question) return;
+
+            const apiKey = getActiveApiKey();
+            if (!apiKey) {
+                openApiModal();
+                appendSystemNotice("⚠️ Silakan masukkan Gemini API Key terlebih dahulu agar AI dapat menjawab.", true);
+                return;
+            }
+
+            // Tampilkan bubble pertanyaan mahasiswa
+            appendUserMessage(question);
+            inputEl.value = "";
+            isGenerating = true;
+            document.getElementById("sendBtn").disabled = true;
+
+            // Tampilkan indikator loading AI sedang mencari referensi
+            const loadingId = appendLoadingBubble();
+
+            try {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                const payload = {
+                    systemInstruction: {
+                        parts: [{ text: MODE_INSTRUCTIONS[currentMode] }]
+                    },
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [{ text: question }]
+                        }
+                    ],
+                    // Mengaktifkan pencarian Google real-time (Cara B)
+                    tools: [
+                        { google_search: {} }
+                    ]
+                };
+
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                removeElement(loadingId);
+
+                if (!response.ok) {
+                    const errMsg = data?.error?.message || "Terjadi kesalahan saat menghubungi server Gemini AI.";
+                    throw new Error(errMsg);
+                }
+
+                const candidate = data?.candidates?.[0];
+                const answerText = candidate?.content?.parts?.map(p => p.text).join("\n") || "Maaf, AI tidak menghasilkan jawaban untuk pertanyaan tersebut.";
+
+                // Ekstrak tautan sumber dari Google Search Grounding Metadata
+                const groundingChunks = candidate?.groundingMetadata?.groundingChunks || [];
+                const sources = [];
+                const seenUris = new Set();
+
+                groundingChunks.forEach(chunk => {
+                    if (chunk.web && chunk.web.uri && !seenUris.has(chunk.web.uri)) {
+                        seenUris.add(chunk.web.uri);
+                        sources.push({
+                            title: chunk.web.title || "Sumber Referensi Web",
+                            uri: chunk.web.uri
+                        });
+                    }
+                });
+
+                appendAiMessage(answerText, sources);
+
+            } catch (error) {
+                removeElement(loadingId);
+                let friendlyError = error.message;
+                if (friendlyError.toLowerCase().includes("api key")) {
+                    friendlyError = "API Key tidak valid atau belum aktif. Silakan periksa kembali kunci API dari Google AI Studio.";
+                }
+                appendSystemNotice(`❌ Gagal memproses jawaban: ${friendlyError}`, true);
+            } finally {
+                isGenerating = false;
+                document.getElementById("sendBtn").disabled = false;
+            }
+        }
+
+        // =====================================================================
+        // RENDER BUBBLE CHAT & SUMBER REFERENSI
+        // =====================================================================
+        function appendUserMessage(text) {
+            const chatBox = document.getElementById("chatMessages");
+            const wrapper = document.createElement("div");
+            wrapper.className = "flex items-start justify-end gap-3";
+            wrapper.innerHTML = `
+                <div class="bg-blue-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-2xl text-sm leading-relaxed shadow-md shadow-blue-600/20">
+                    ${escapeHtml(text).replace(/\n/g, "<br>")}
+                </div>
+                <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0 text-xs font-bold">
+                    Kamu
+                </div>
+            `;
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function appendLoadingBubble() {
+            const chatBox = document.getElementById("chatMessages");
+            const id = "loading-" + Date.now();
+            const wrapper = document.createElement("div");
+            wrapper.id = id;
+            wrapper.className = "flex items-start gap-3.5";
+            wrapper.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center text-white shrink-0">
+                    <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+                </div>
+                <div class="bg-slate-900/95 border border-blue-500/25 rounded-2xl rounded-tl-none px-4 py-3.5 text-xs sm:text-sm text-blue-300 flex items-center gap-2.5">
+                    <span>SMARTHINK sedang menelusuri referensi & menyusun jawaban...</span>
+                </div>
+            `;
+            chatBox.appendChild(wrapper);
+            lucide.createIcons();
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return id;
+        }
+
+        function appendAiMessage(markdownText, sources) {
+            const chatBox = document.getElementById("chatMessages");
+            const wrapper = document.createElement("div");
+            wrapper.className = "flex items-start gap-3.5";
+
+            // Render Markdown ke HTML dengan aman
+            const renderedHtml = typeof marked !== "undefined" ? marked.parse(markdownText) : escapeHtml(markdownText).replace(/\n/g, "<br>");
+
+            // Bangun daftar tautan sumber jika tersedia dari Google Search Grounding
+            let sourcesHtml = "";
+            if (sources && sources.length > 0) {
+                const links = sources.slice(0, 5).map(src => `
+                    <a href="${escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] bg-slate-950 hover:bg-blue-950/80 text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-lg transition max-w-xs truncate">
+                        <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                        <span class="truncate">${escapeHtml(src.title)}</span>
+                    </a>
+                `).join("");
+
+                sourcesHtml = `
+                    <div class="mt-4 pt-3 border-t border-slate-800">
+                        <p class="text-[11px] font-semibold text-slate-400 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-blue-400"></i>
+                            Sumber Referensi Web & Akademik:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            ${links}
+                        </div>
+                    </div>
+                `;
+            }
+
+            wrapper.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-blue-600/25">
+                    <i data-lucide="bot" class="w-5 h-5"></i>
+                </div>
+                <div class="bg-slate-900/95 border border-blue-500/25 rounded-2xl rounded-tl-none p-4 sm:p-5 max-w-3xl text-sm prose-ai shadow-lg">
+                    ${renderedHtml}
+                    ${sourcesHtml}
+                </div>
+            `;
+            chatBox.appendChild(wrapper);
+            lucide.createIcons();
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function appendSystemNotice(msg, isError = false) {
+            const chatBox = document.getElementById("chatMessages");
+            const div = document.createElement("div");
+            div.className = `text-xs px-4 py-2.5 rounded-xl border text-center max-w-xl mx-auto ${
+                isError 
+                ? "bg-rose-950/60 border-rose-500/30 text-rose-300" 
+                : "bg-blue-950/60 border-blue-500/30 text-blue-200"
+            }`;
+            div.textContent = msg;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function removeElement(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        window.onload = function() {
+            updateApiStatusUI();
+        };
+    </script>
+</body>
+</html>
